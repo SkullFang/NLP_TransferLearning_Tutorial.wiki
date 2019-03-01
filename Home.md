@@ -1,4 +1,4 @@
- [TOC]
+ [TOP]
 # 前言
 迁移学习最开始被应用于计算机视觉（CV）领域，并且在一些任务上有着显著的效果。其影响着整个计算机视觉领域，尤其是工业界，越来越多团队在解决问题的时候会优先考虑到迁移学习的方法。这么好的方法在18年之前还仅限与计算机视觉领域，在自然语言处理（NLP）领域仍然发展缓慢，但是理论研究表明迁移学习方法几乎可以应用于任何地方。在一些AI巨头的推动下，越来越多人投入这个研究从而产生出来了一系列的研究成果例如EMLo，UMLFIT，GPT，BERT等，并取得了一定的成绩，尤其是BERT几乎横扫13项NLP任务。本文下面会围绕BERT一一向大家介绍迁移学习应用于NLP领域的一系列的研究。
 # 什么是迁移学习？
@@ -208,18 +208,16 @@ Normalize是数据的标准化，在神经网络中数据通过一层一层的�
 ![图三十三 Encoder-Decoder 细节](https://upload-images.jianshu.io/upload_images/9085642-a1c427e261d680f4.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 ### Positional Embedding
-
 细心的朋友可以看到在Input输入到Transformer的时候还做了一个Positional Embedding的操作，这是因为纯Attention是没有办法知道句子中单词的输入顺序的。所以需要把单词输入之前的位置信息给神经网络。Google这里只是使用了一个公式就完成了位置编码，还有很多其他的方法。公式如图三十四所示。
-
 ![图三十四 Positional Embedding公式](https://upload-images.jianshu.io/upload_images/9085642-384b7746e37228af.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 其中E表示的是输入、输出的Embedding。
 
-用一个动态图直观理解一下整个过程。如图三十五所示。
-![图三十五 Transformer过程示意图](https://upload-images.jianshu.io/upload_images/9085642-6b9d7927e1eb75d1.gif?imageMogr2/auto-orient/strip)
+用一个动态图直观理解一下整个过程。如下图所示。
+![](https://upload-images.jianshu.io/upload_images/9085642-eaf48636b83c2d4d.gif?imageMogr2/auto-orient/strip)
 
 
-# 引用
 
+#引用
 https://www.zhihu.com/question/44832436 (word2vec是如何得到词向量的？)
 https://zhuanlan.zhihu.com/p/33173246 (Normalize详解)
 https://blog.csdn.net/itplus/article/details/37969519 (word2vec 中的数学原理详解)
