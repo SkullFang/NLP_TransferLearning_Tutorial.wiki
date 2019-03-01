@@ -205,25 +205,36 @@ Normalize是数据的标准化，在神经网络中数据通过一层一层的�
 其中h是数据变换公式。两个参数的计算公式也都给出来了。就是一个数学计算。
 ###Encoder-Decoder Attention
 这是Decoder和Encoder不同的地方，其实并没有什么神奇之处。大家可以想一下如果Encoder和Decoder完全相同那么怎么连接呢？为了连接看起来不那么low。这里搞了一个Encoder-Decoder Attention，它的与Self-Attention思路完全一样，只不过它的Q矩阵和V矩阵来源于Encoder，而不再是初始化得到的。如图三十三所示。
-![图三十三 Encoder-Decoder 细节](https://upload-images.jianshu.io/upload_images/9085642-a1c427e261d680f4.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+* ![图三十三 Encoder-Decoder 细节](https://upload-images.jianshu.io/upload_images/9085642-a1c427e261d680f4.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 ### Positional Embedding
 细心的朋友可以看到在Input输入到Transformer的时候还做了一个Positional Embedding的操作，这是因为纯Attention是没有办法知道句子中单词的输入顺序的。所以需要把单词输入之前的位置信息给神经网络。Google这里只是使用了一个公式就完成了位置编码，还有很多其他的方法。公式如图三十四所示。
 ![图三十四 Positional Embedding公式](https://upload-images.jianshu.io/upload_images/9085642-384b7746e37228af.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 其中E表示的是输入、输出的Embedding。
 用一个动态图直观理解一下整个过程。如下图所示。
-![](https://upload-images.jianshu.io/upload_images/9085642-eaf48636b83c2d4d.gif?imageMogr2/auto-orient/strip)
+* ![](https://upload-images.jianshu.io/upload_images/9085642-eaf48636b83c2d4d.gif?imageMogr2/auto-orient/strip)
 
 #引用
 https://www.zhihu.com/question/44832436 (word2vec是如何得到词向量的？)
+
 https://zhuanlan.zhihu.com/p/33173246 (Normalize详解)
+
 https://blog.csdn.net/itplus/article/details/37969519 (word2vec 中的数学原理详解)
+
 https://jalammar.github.io/illustrated-transformer/ （Detail of Transformer）
+
 https://zhuanlan.zhihu.com/p/47282410 (Transformer和Attention理解)
+
 https://zhuanlan.zhihu.com/p/47282410 (Base-attention)
+
 https://zhuanlan.zhihu.com/p/47063917 (Self-attention)
+
 https://zhuanlan.zhihu.com/p/33173246 (History of NLP transfer learning)
+
 https://arxiv.org/pdf/1810.04805.pdf （Attention）
+
 https://arxiv.org/abs/1706.03762 （Transformer）
+
 https://arxiv.org/abs/1802.05365 （ELMo）
+
 https://s3-us-west-2.amazonaws.com/openai-assets/research-covers/language-unsupervised/language_understanding_paper.pdf （GPT）
 
