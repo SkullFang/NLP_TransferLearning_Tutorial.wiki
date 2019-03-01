@@ -1,4 +1,4 @@
- [TOP]
+ [TOC]
 # 前言
 迁移学习最开始被应用于计算机视觉（CV）领域，并且在一些任务上有着显著的效果。其影响着整个计算机视觉领域，尤其是工业界，越来越多团队在解决问题的时候会优先考虑到迁移学习的方法。这么好的方法在18年之前还仅限与计算机视觉领域，在自然语言处理（NLP）领域仍然发展缓慢，但是理论研究表明迁移学习方法几乎可以应用于任何地方。在一些AI巨头的推动下，越来越多人投入这个研究从而产生出来了一系列的研究成果例如EMLo，UMLFIT，GPT，BERT等，并取得了一定的成绩，尤其是BERT几乎横扫13项NLP任务。本文下面会围绕BERT一一向大家介绍迁移学习应用于NLP领域的一系列的研究。
 # 什么是迁移学习？
@@ -106,28 +106,122 @@ BERT模型主要使用了Transformer，这也是Google的工作。BERT的输入�
 ![图十五 seq2seq模型思路](https://upload-images.jianshu.io/upload_images/9085642-7fc10edffb5b825e.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 而Transformer起初是为了解决RNN的长程记忆退化问题的。所以没有使用RNN结构。借助翻译任务我们理解一下Transformer。如图十六所示。
-![图十六 Transformer结构剖析图](https://upload-images.jianshu.io/upload_images/9085642-09d14fb639e988d4.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-仔细看这个图，分两部分看，第一部分是Encoders，第二部分是Decoders。
-
-```graph
-graph TD;
-    Encoder-->Self-Attention;
-    Encoder-->Add&Normalize;
-    Add&Normalize-->Add;
-    Add&Normalize-->Normalize;
-    Encoder-->Feed&Forward;
-```
+![图十六 Transformer结构剖析图](https://upload-images.jianshu.io/upload_images/9085642-9a5b1157681b814b.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 
+仔细看这个图，分两部分看，第一部分是Encoders，第二部分是Decoders。用目录的方式展示或许更直观。
+**Encoders**
+
+> Encoders
+>> Encoder（8个）
+>>> Self-Attention（MulitiHead）
+>>> Add&Normalize
+>>>Feed&Forward
+
+**Decoders**
+> Decoders
+>> Decoder(8个)
+>>> Self-Attention（MulitiHead）
+>>> Add&Normalize
+>>>Feed&Forward
+>>>Encoder-Decoder Attention
+
+经过分解之后我们只用知道**Self-Attention**、**Add&Normalize**、**Feed&Forward**、、**Encoder-Decoder Attention**。其中Feed&Forward是前馈神经网络，是神经网络的基础，相信读者已经知道。而剩余部分本文会一一进行解读。
+
+### Base-Attention
+首先看自注意力机制（Self-Attention），看这个单词是个拼接起来的就知道必须得了解什么是Attention。解决了什么是Attention再回头看Attention就会清晰很多。
+Attention并不是凭空产生的，必定是解决一些问题的。回想之前的RNN结构是挨个单词经过输入后由前文信息产生记忆完成输出。总觉得有些“反人类”。而LSTM是通过“记忆门”、“遗忘门”进行处理，有那么点道理。但是还是没有脱离RNN的本质。既然说反人类，那么我们做一个像人的不就好了。实际上计算机的发展一直是沿着“仿人类”这个思路去设计。首先看人类是如何进行文章翻译。如图十七所示。
+![图十七 人类翻译——英文>德语](https://upload-images.jianshu.io/upload_images/9085642-3fba7c820303e2dd.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+**人类翻译句子的时候往往会逐词或者逐短语进行翻译，而不是看完整篇文章或者整个长句子进行翻译。**（这里指的是大部分人）。那么就涉及到一个机制，就是我们怎么知道看到哪些词组就该翻译成哪些词呢？换句话说，看到这个词我脑海中蹦出来哪些词与其对应呢？这就是注意力机制，看到待翻译单词会产生出一个注意力（也就是目标单词的概率）。例如中翻英，看到“母亲”就应该想的“mother”，“mom”，看到“注意”就应该想到“watch out”等等。源句中的单词和目标句的单词之间一定会存在一定的关系，只需要找到相应的关系即可完成翻译。由一个动图更加直观理解。Attention机制。图十八。
+![图十八 Attention中文对英文翻译](https://upload-images.jianshu.io/upload_images/9085642-e6d1a0f850e02c39.gif?imageMogr2/auto-orient/strip)
+图中连线的粗细就代表注意力的大小。其中一个小部分分解如图十九所示。
+![图十九 注意力细节](https://upload-images.jianshu.io/upload_images/9085642-89bebedd2c8cfb1d.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+其中a是attention score是一个权重值。看一下求St的公式就能一目了然。
+![](https://upload-images.jianshu.io/upload_images/9085642-2fe2f2b240143b53.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+St有三部分求得，第一部分是y(t-1)，第二部分是S(t-1)。第三部分是Ct。而Ct是attention score的求和。
+![](https://upload-images.jianshu.io/upload_images/9085642-6d5037ded10b4e24.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+具体细节需要参考本文的引用部分。
+
+### Self-Attention
+理解了Attention的思路之后看Self-Attention就会稍微简单一点，Self-Attention是自我注意力。在Base-Attention中主要是找源句中的词与目标句中词的注意力权重。而Self-Attention是找本句中的词与其余所有词的一个注意力值。结构图如图二十所示。
+![图二十 Self-Attention细节](https://upload-images.jianshu.io/upload_images/9085642-daafdd5a37a54557.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+其中Q，K，V都是一个权重矩阵，本网络目标就是求这三个权重矩阵。看一下这个Self-Attention的计算过程。如图二十一所示。
+![图二十一 计算过程](https://upload-images.jianshu.io/upload_images/9085642-f88fbedc625ef050.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+* 第一步 Q矩阵与K矩阵相乘。
+* 防止数据的相差过大需要做一下尺度缩放，dk是K的维度。
+* Mask（opt.）是一个遮挡操作，实际上这一步在输入的时候完成的。
+* SoftMax把数据弄成0~1的概率数值。
+* 与V矩阵进行点乘。
+
+为了更加直观的理解这个过程，这里给了一个例子，例子来源与https://jalammar.github.io/illustrated-transformer/。这是一篇非常好的博客，清晰明了不废话。以下例子所有的图都来源于该博客。
+例子的句子是**“Thinking Machine”**。如图二十二所示。让我们看看Self-Attention到底做了什么。
+![图二十二 计算准备工作](https://upload-images.jianshu.io/upload_images/9085642-981d7207fc6b5029.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+其中WQ、WK、WV是权重矩阵（初始化）。q1是Q的第一行，q2是Q的第二行。k1是K的第一行，k2是K的第二行。v1是V的第一行。v2是V的第二行。
+
+* **步骤一 计算出初始化后的Q，K，V**
+如图二十三所示。
+![图二十三 计算过程-第一步](https://upload-images.jianshu.io/upload_images/9085642-a7fd6f4ef747ba9b.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+K和V是输入X与初始化后的权重矩阵相乘得到的。所以Q，K，V可以理解为随机化的权重矩阵。
+
+* **步骤二 计算socre**
+用第一个单词的q向量与句子中所有单词的k向量的转置进行相乘(包括自己本身)。过程如图二十四所示。
+![图二十四 第二步计算出score](https://upload-images.jianshu.io/upload_images/9085642-310c5d13c7c3001b.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+注意图中的数据都是假的。
+
+* **步骤三 缩放一下**
+步骤如图二十五所示。
+![图二十五 Scale操作](https://upload-images.jianshu.io/upload_images/9085642-db0e33beff2be721.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+注意 8是默认值。
+
+* **步骤四 计算结果**
+如图二十六所示
+![图二十六 计算结果](https://upload-images.jianshu.io/upload_images/9085642-8d289ab0b821f6fb.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+其中z就是输出。
+
+写成矩阵形式如图二十七所示。
+![图二十七 矩阵形式](https://upload-images.jianshu.io/upload_images/9085642-417dcb5ceff7f3da.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+### Self-Attention（MulitiHead）
+在Transformer中用的是Self-Attention的“多头版”。要知道什么是“多头版”就得知道什么是“头”。所谓得“头”就是一组Q，K，V。多头就是多组Q，K，V。用上述例子继续介绍“多头版”比较合适。看看两个“头”长的什么样。如图二十八所示。
+![图二十八 “双头” Self-Attention](https://upload-images.jianshu.io/upload_images/9085642-93e84be6aa3b538e.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)。
+初始化不同组得Q，K，V形成一个“头”。每个“头”所学到得东西会不同。在Transformer中使用了8个“头”（在Google-Research得Github中有12个“头”的模型。）按照上一小节内容。一个“头”产生出一个Z。那么多个“头”就有多个Z。如图二十九所示。
+![图二十九 八个头的Self-Attention产生八个Z矩阵](https://upload-images.jianshu.io/upload_images/9085642-7468c4ffa5f87e75.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+多个Z的拼接过程也有相应的方法。在文中使用另外一个权重矩阵W0，把Z拼接起来后去乘以这个权重矩阵W0即可得到最后的结果。正如图三十所示。
+![图三十 多结果拼接方法](https://upload-images.jianshu.io/upload_images/9085642-4857404d532c7b17.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+看到这里是不是已经很过瘾。下面的内容就是一些借鉴，可以简单过一下。
+
+### Add&Normalize
+这是两个操作合在一起。注意结构图中的箭头方向。有点参考深度残差网络（Resnet）的感觉。
+#### Add
+Resnet是经典中的经典，何恺明（Kaiming,He）之作。主要是为了防止神经网络深度过深导致神经网络的退化问题。具体的细节大家可以参考网络内容（也可以参考我的Blog）。在这里Google借助了残差这一思想。如图三十一所示。
+![图三十一 深度残差核心结构图](https://upload-images.jianshu.io/upload_images/9085642-c4432b525ab48cb0.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+#### Normalize
+Normalize是数据的标准化，在神经网络中数据通过一层一层的神经网络，数据之间的分布会发生很大的变化。越来越多的研究表明标准化对神经网络的影响是巨大的。而标准化的策略也有很多种。其大概思路就是**数据通过一个公式进行平移，缩放进行分布调整。**在Transformer中使用的是Batch Normalization。如如三十二所示。
+![图三十二 BN操作](https://upload-images.jianshu.io/upload_images/9085642-02992d53b18bfd5c.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+其中h是数据变换公式。两个参数的计算公式也都给出来了。就是一个数学计算。
+###Encoder-Decoder Attention
+这是Decoder和Encoder不同的地方，其实并没有什么神奇之处。大家可以想一下如果Encoder和Decoder完全相同那么怎么连接呢？为了连接看起来不那么low。这里搞了一个Encoder-Decoder Attention，它的与Self-Attention思路完全一样，只不过它的Q矩阵和V矩阵来源于Encoder，而不再是初始化得到的。如图三十三所示。
+![图三十三 Encoder-Decoder 细节](https://upload-images.jianshu.io/upload_images/9085642-a1c427e261d680f4.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+### Positional Embedding
+细心的朋友可以看到在Input输入到Transformer的时候还做了一个Positional Embedding的操作，这是因为纯Attention是没有办法知道句子中单词的输入顺序的。所以需要把单词输入之前的位置信息给神经网络。Google这里只是使用了一个公式就完成了位置编码，还有很多其他的方法。公式如图三十四所示。
+![图三十四 Positional Embedding公式](https://upload-images.jianshu.io/upload_images/9085642-384b7746e37228af.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+其中E表示的是输入、输出的Embedding。
+
+用一个动态图直观理解一下整个过程。如图三十四所示。
+![图三十四 Transformer过程示意图](https://upload-images.jianshu.io/upload_images/9085642-6b9d7927e1eb75d1.gif?imageMogr2/auto-orient/strip)
 
 
-
-#引用
+# 引用
 https://www.zhihu.com/question/44832436 (word2vec是如何得到词向量的？)
-
+https://zhuanlan.zhihu.com/p/33173246 (Normalize详解)
 https://blog.csdn.net/itplus/article/details/37969519 (word2vec 中的数学原理详解)
 https://jalammar.github.io/illustrated-transformer/ （Detail of Transformer）
+https://zhuanlan.zhihu.com/p/47282410 (Transformer和Attention理解)
 https://zhuanlan.zhihu.com/p/47282410 (Base-attention)
 https://zhuanlan.zhihu.com/p/47063917 (Self-attention)
 https://zhuanlan.zhihu.com/p/33173246 (History of NLP transfer learning)
@@ -135,3 +229,4 @@ https://arxiv.org/pdf/1810.04805.pdf （Attention）
 https://arxiv.org/abs/1706.03762 （Transformer）
 https://arxiv.org/abs/1802.05365 （ELMo）
 https://s3-us-west-2.amazonaws.com/openai-assets/research-covers/language-unsupervised/language_understanding_paper.pdf （GPT）
+
